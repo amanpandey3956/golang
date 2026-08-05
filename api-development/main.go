@@ -2,7 +2,7 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
+	"github.com/gorilla/mux"
 	"log"
 	"net/http"
 )
@@ -19,7 +19,7 @@ type Product struct {
 var Products []Product
 
 func homePage(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "Welcome to the HomePage!")
+	w.Write([]byte("Welcome to the HomePage!"))
 	log.Println("Endpoint Hit: homePage")
 }
 
@@ -29,23 +29,24 @@ func returnAllProducts(w http.ResponseWriter, r *http.Request) {
 }
 
 func getProduct(w http.ResponseWriter, r *http.Request) {
-	log.Println(r.URL.Path)
-	// Extract the product ID from URL (e.g., /products/1)
-	key := r.URL.Path[len("/products/"):]
+	vars := mux.Vars(r)
+	key := vars["id"]
 	for _, product := range Products {
-		// Directly compare string IDs.
 		if product.Id == key {
 			json.NewEncoder(w).Encode(product)
 			return
 		}
 	}
+	// Return a 404 error if no matching product is found.
+	http.Error(w, "Product not found", http.StatusNotFound)
 }
 
 func handleRequests() {
-	http.HandleFunc("/products", returnAllProducts)
-	http.HandleFunc("/products/", getProduct)
-	http.HandleFunc("/", homePage)
-	http.ListenAndServe("localhost:3000", nil)
+	myRouter := mux.NewRouter().StrictSlash(true)
+	myRouter.HandleFunc("/products", returnAllProducts).Methods("GET")
+	myRouter.HandleFunc("/products/{id}", getProduct).Methods("GET")
+	myRouter.HandleFunc("/", homePage).Methods("GET")
+	http.ListenAndServe("localhost:3000", myRouter)
 }
 
 func main() {

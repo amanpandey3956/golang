@@ -1,3 +1,1 @@
-Please find the solutions at the link below:
-
-https://github.com/kodekloudhub/golang
+This repo contains all the code related to go advanced topics like RestApi Architecture, Go concurrency, Modules and Packages along with Core Packages.

@@ -28,8 +28,22 @@ func returnAllProducts(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(Products)
 }
 
+func getProduct(w http.ResponseWriter, r *http.Request) {
+	log.Println(r.URL.Path)
+	// Extract the product ID from URL (e.g., /products/1)
+	key := r.URL.Path[len("/products/"):]
+	for _, product := range Products {
+		// Directly compare string IDs.
+		if product.Id == key {
+			json.NewEncoder(w).Encode(product)
+			return
+		}
+	}
+}
+
 func handleRequests() {
 	http.HandleFunc("/products", returnAllProducts)
+	http.HandleFunc("/products/", getProduct)
 	http.HandleFunc("/", homePage)
 	http.ListenAndServe("localhost:3000", nil)
 }

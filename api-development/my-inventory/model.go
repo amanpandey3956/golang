@@ -75,3 +75,9 @@ func (p *product) updateProduct(db *sql.DB) error {
 	}
 	return nil
 }
+
+func (p *product) deleteProduct(db *sql.DB) error {
+	query := fmt.Sprintf("delete from products where id=%v", p.ID)
+	_, err := db.Exec(query)
+	return err
+}

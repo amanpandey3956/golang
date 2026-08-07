@@ -33,3 +33,13 @@ func getProducts(db *sql.DB) ([]product, error) {
 	}
 	return products, nil
 }
+
+func (p *product) getProduct(db *sql.DB) error {
+	query := "SELECT name, quantity, price FROM products WHERE id = ?"
+	row := db.QueryRow(query, p.ID)
+	err := row.Scan(&p.Name, &p.Quantity, &p.Price)
+	if err != nil {
+		return err
+	}
+	return nil
+}

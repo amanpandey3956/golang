@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 )
 
@@ -56,5 +57,21 @@ func (p *product) createProduct(db *sql.DB) error {
 		return err
 	}
 	p.ID = int(id)
+	return nil
+}
+
+func (p *product) updateProduct(db *sql.DB) error {
+	query := fmt.Sprintf("update products set name='%v', quantity=%v, price=%v where id=%v", p.Name, p.Quantity, p.Price, p.ID)
+	result, err := db.Exec(query)
+	if err != nil {
+		return err
+	}
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rowsAffected == 0 {
+		return errors.New("No such row exists")
+	}
 	return nil
 }

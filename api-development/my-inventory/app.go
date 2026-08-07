@@ -3,14 +3,12 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/gorilla/mux"
 	"log"
 	"net/http"
 	"strconv"
-
-	_ "github.com/go-sql-driver/mysql"
-	"github.com/gorilla/mux"
 )
 
 type App struct {
@@ -18,9 +16,8 @@ type App struct {
 	DB     *sql.DB
 }
 
-func (app *App) Initialize() error {
+func (app *App) Initialise(DbUser string, DbPassword string, DbName string) error {
 	connectionString := fmt.Sprintf("%v:%v@tcp(127.0.0.1:3306)/%v", DbUser, DbPassword, DbName)
-
 	var err error
 	app.DB, err = sql.Open("mysql", connectionString)
 	if err != nil {
@@ -38,14 +35,14 @@ func (app *App) Run(address string) {
 
 func sendResponse(w http.ResponseWriter, statusCode int, payload interface{}) {
 	response, _ := json.Marshal(payload)
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-type", "application/json")
 	w.WriteHeader(statusCode)
 	w.Write(response)
 }
 
 func sendError(w http.ResponseWriter, statusCode int, err string) {
-	errorMessage := map[string]string{"error": err}
-	sendResponse(w, statusCode, errorMessage)
+	error_message := map[string]string{"error": err}
+	sendResponse(w, statusCode, error_message)
 }
 
 func (app *App) getProducts(w http.ResponseWriter, r *http.Request) {
@@ -59,13 +56,7 @@ func (app *App) getProducts(w http.ResponseWriter, r *http.Request) {
 
 func (app *App) getProduct(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	keyStr, ok := vars["id"]
-	if !ok {
-		sendError(w, http.StatusBadRequest, "invalid product ID")
-		return
-	}
-
-	key, err := strconv.Atoi(keyStr)
+	key, err := strconv.Atoi(vars["id"])
 	if err != nil {
 		sendError(w, http.StatusBadRequest, "invalid product ID")
 		return
@@ -74,35 +65,31 @@ func (app *App) getProduct(w http.ResponseWriter, r *http.Request) {
 	p := product{ID: key}
 	err = p.getProduct(app.DB)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		switch err {
+		case sql.ErrNoRows:
 			sendError(w, http.StatusNotFound, "Product not found")
-		} else {
+		default:
 			sendError(w, http.StatusInternalServerError, err.Error())
 		}
 		return
 	}
-
 	sendResponse(w, http.StatusOK, p)
 }
 
 func (app *App) createProduct(w http.ResponseWriter, r *http.Request) {
 	var p product
 
-	// Decoding the JSON request payload into a product object
 	err := json.NewDecoder(r.Body).Decode(&p)
 	if err != nil {
 		sendError(w, http.StatusBadRequest, "Invalid request payload")
 		return
 	}
-
-	// Inserting the product into the database
 	err = p.createProduct(app.DB)
 	if err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-
-	sendResponse(w, http.StatusOK, p)
+	sendResponse(w, http.StatusCreated, p)
 }
 
 func (app *App) updateProduct(w http.ResponseWriter, r *http.Request) {
@@ -120,7 +107,6 @@ func (app *App) updateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.ID = key
-
 	err = p.updateProduct(app.DB)
 	if err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())
@@ -131,12 +117,12 @@ func (app *App) updateProduct(w http.ResponseWriter, r *http.Request) {
 
 func (app *App) deleteProduct(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
-	id, err := strconv.Atoi(vars["id"])
+	key, err := strconv.Atoi(vars["id"])
 	if err != nil {
 		sendError(w, http.StatusBadRequest, "invalid product ID")
 		return
 	}
-	p := product{ID: id}
+	p := product{ID: key}
 	err = p.deleteProduct(app.DB)
 	if err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())

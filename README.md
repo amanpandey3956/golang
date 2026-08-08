@@ -4,11 +4,11 @@ This repository demonstrates how to build REST APIs in Go using the `net/http` p
 
 It contains two projects: 
 
-- `project-1` is a beginner-friendly REST API with everything implemented in a single `main.go` file. It uses hardcoded product data without a database and focuses on understanding how to create routes and handle HTTP requests in Go. 
+- **`project-1`** is a beginner-friendly REST API with everything implemented in a single `main.go` file. It uses hardcoded product data without a database and focuses on understanding how to create routes and handle HTTP requests in Go. 
 
-- `project-2` is a more complete REST API with MySQL database integration. It demonstrates CRUD APIs, connecting Go with MySQL using `database/sql`, handling JSON requests/responses, and writing API tests using Go's `testing` and `httptest` packages.
+- **`project-2`** is a more complete REST API with MySQL database integration. It demonstrates CRUD APIs, connecting Go with MySQL using `database/sql`, handling JSON requests/responses, and writing API tests using Go's `testing` and `httptest` packages.
 
-## Setup and Run `project-2`
+## Setup and Run
 
 ### 1. Clone the repository
 

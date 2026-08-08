@@ -1,1 +1,3 @@
-This repo contains all the code related to go advanced topics like RestApi Architecture, Go concurrency, Modules and Packages along with Core Packages.
+## Go REST API Development
+
+This repository demonstrates how to build REST APIs in Go using the `net/http` package and `gorilla/mux`, without using web frameworks like Gin or GORM. It contains two projects: `project-1` is a beginner-friendly REST API with everything implemented in a single `main.go` file. It uses hardcoded product data without a database and focuses on understanding how to create routes and handle HTTP requests in Go. Whereas **`project-2`** is a more complete REST API with MySQL database integration. It demonstrates CRUD APIs, connecting Go with MySQL using `database/sql`, handling JSON requests/responses, and writing API tests using Go's `testing` and `httptest` packages.
